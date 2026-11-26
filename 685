@@ -1,0 +1,85 @@
+class Solution {
+public:
+
+    vector<int> parent;
+
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    bool unite(int u, int v) {
+
+        int pu = find(u);
+        int pv = find(v);
+
+        if (pu == pv) {
+            return false;
+        }
+
+        parent[pv] = pu;
+        return true;
+    }
+
+    vector<int> findRedundantDirectedConnection(
+        vector<vector<int>>& edges) {
+
+        int n = edges.size();
+
+        vector<int> incoming(n + 1, 0);
+
+        vector<int> candidate1, candidate2;
+
+        // Step 1: Check if any node has two parents
+
+        for (auto &edge : edges) {
+
+            int u = edge[0];
+            int v = edge[1];
+
+            if (incoming[v] == 0) {
+                incoming[v] = u;
+            }
+            else {
+                candidate1 = {incoming[v], v};
+                candidate2 = edge;
+                break;
+            }
+        }
+
+        // Step 2: Initialize DSU
+
+        parent.resize(n + 1);
+
+        for (int i = 1; i <= n; i++) {
+            parent[i] = i;
+        }
+
+        // Step 3: Detect cycle
+
+        for (auto &edge : edges) {
+
+            if (!candidate2.empty() &&
+                edge[0] == candidate2[0] &&
+                edge[1] == candidate2[1]) {
+                continue;
+            }
+
+            int u = edge[0];
+            int v = edge[1];
+
+            if (!unite(u, v)) {
+
+                if (candidate1.empty()) {
+                    return edge;
+                }
+
+                return candidate1;
+            }
+        }
+
+        return candidate2;
+    }
+};
